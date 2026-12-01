@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doxtr-theme-solarized"
+version = "0.1.0"
+authors = [{ name = "Jens Frey" }]
+description = "Solarized Light & Dark color-scheme brand specification for Doxtr (altercation/solarized palette, IBM Plex typography, and multi-renderer orchestration on Aubergine layouts)."
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: Sphinx :: Extension",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Documentation :: Sphinx",
+]
+dependencies = [
+    "doxtr-theme-core>=0.4.0",
+    "Sphinx>=7.0",
+]
+
+[project.optional-dependencies]
+aubergine = [
+    "doxtr-html-theme-aubergine>=0.4.0",
+    "doxtr-epub-theme-aubergine>=0.3.0",
+    "doxtr-pdf-theme-aubergine>=0.3.0",
+]
+test = [
+    "pytest>=7.0",
+    "pillow>=10.0",
+]
+all = [
+    "doxtr-theme-solarized[aubergine,test]",
+]
+
+[project.urls]
+Homepage = "https://github.com/doxtr/doxtr-theme-solarized"
+Repository = "https://github.com/doxtr/doxtr-theme-solarized"
+Issues = "https://github.com/doxtr/doxtr-theme-solarized/issues"
+
+[tool.setuptools.packages.find]
+include = ["doxtr_theme_solarized*"]
+
+[tool.setuptools.package-data]
+doxtr_theme_solarized = ["assets/*.png", "fonts/*.ttf", "fonts/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
