@@ -27,3 +27,17 @@ extensions = ["doxtr_theme_solarized"]
 Light mode (`doxtr_color_scheme = "light"`), dark mode (`doxtr_color_scheme = "dark"`),
 and adaptive `auto` mode switch seamlessly between Solarized Light (`#FDF6E3` / `#EEE8D5`)
 and Solarized Dark (`#002B36` / `#073642`) across HTML, EPUB3, and LuaLaTeX PDF.
+
+## Preview
+
+Rendered from [doxamples](https://github.com/doxtr/doxamples) with draft stamps enabled on PDF outputs.
+
+| Light Mode | Dark Mode |
+| --- | --- |
+| ![Solarized HTML Light](previews/doxamples-solarized-html-light.png) | ![Solarized HTML Dark](previews/doxamples-solarized-html-dark.png) |
+| ![Solarized EPUB Light](previews/doxamples-solarized-epub-light.png) | ![Solarized EPUB Dark](previews/doxamples-solarized-epub-dark.png) |
+
+- **PDF (Light):** [`previews/doxamples-solarized-light.pdf`](previews/doxamples-solarized-light.pdf)
+- **PDF (Dark):** [`previews/doxamples-solarized-dark.pdf`](previews/doxamples-solarized-dark.pdf)
+- **EPUB3 (Auto light/dark):** [`previews/doxamples-solarized.epub`](previews/doxamples-solarized.epub)
+

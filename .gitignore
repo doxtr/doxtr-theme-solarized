@@ -1,3 +1,5 @@
+master-repo/
+.pi/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -7,3 +9,4 @@ build/
 _build/
 .venv/
 venv/
+.doto/
