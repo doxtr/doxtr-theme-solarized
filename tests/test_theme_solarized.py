@@ -174,6 +174,10 @@ def test_solarized_spec_populates_all_options_and_swatches() -> None:
 
     assert SOLARIZED_AI_GUIDANCE == SOLARIZED_THEME_SPEC.ai_guidance
     assert SOLARIZED_HTML_OPTIONS is SOLARIZED_THEME_SPEC.html_options
+    assert "short_name" not in SOLARIZED_HTML_OPTIONS
+    assert "brand_name" not in SOLARIZED_HTML_OPTIONS
+    assert "announcement_banner" in SOLARIZED_HTML_OPTIONS
+    assert SOLARIZED_HTML_OPTIONS["announcement_banner"] == ""
     assert SOLARIZED_EPUB_OPTIONS is SOLARIZED_THEME_SPEC.epub_options
     assert SOLARIZED_SWIFT_OPTIONS is SOLARIZED_THEME_SPEC.swift_options
 
@@ -298,8 +302,10 @@ Visit `Solarized <https://ethanschoonover.com/solarized/>`_.
 
     idx_html = (out / "index.html").read_text(encoding="utf-8")
     assert "doxtr-aubergine.css" in idx_html
-    assert SOLARIZED_HTML_OPTIONS["announcement_banner"] in idx_html
-    assert SOLARIZED_HTML_OPTIONS["short_name"] in idx_html
+    assert '<span class="doxtr-brand-name">Solarized Docs</span>' in idx_html
+    assert "doxtr-announcement" not in idx_html
+    assert "Solarized Light & Dark color scheme on Aubergine HTML layout" not in idx_html
+    assert "[Doxtr HTML Core] Ignoring" not in warnings_text
     assert html.escape(SOLARIZED_BRANDING.footer_text) in idx_html
     assert 'src="_static/solarized_logo_light.png"' in idx_html
     assert 'data-doxtr-dark-src="_static/solarized_logo_dark.png"' in idx_html
@@ -849,3 +855,92 @@ latex_documents = [("index", "solneeds.tex", "Solarized Needs PDF", "Doxtr", "ma
                 )
                 assert res.returncode == 0, f"Solarized dark needtable lualatex failed:\n{res.stdout[-2000:]}"
             assert (out_pdf / "solneeds.pdf").stat().st_size > 1000
+
+
+def test_solarized_html_honors_conf_html_title_and_omits_announcement_bar(tmp_path: Path) -> None:
+    # 1) conf.py html_title appears in the top-left header & drawer; no theme top bar is shown
+    src1 = tmp_path / "sol_title_src"
+    out1 = tmp_path / "sol_title_out"
+    src1.mkdir()
+    (src1 / "conf.py").write_text(
+        """
+project = "Internal Name"
+html_title = "Acme Solarized Portal"
+extensions = ["doxtr_theme_solarized"]
+""",
+        encoding="utf-8",
+    )
+    (src1 / "index.rst").write_text("Portal Home\n===========\n\nWelcome.\n", encoding="utf-8")
+
+    warn1 = StringIO()
+    app1 = Sphinx(
+        str(src1),
+        str(src1),
+        str(out1),
+        str(tmp_path / "dt_title_1"),
+        buildername="html",
+        status=None,
+        warning=warn1,
+    )
+    app1.build()
+
+    warnings1 = warn1.getvalue()
+    assert "[Doxtr HTML Core] Ignoring" not in warnings1
+    assert "unsupported theme option" not in warnings1.lower()
+
+    idx1 = (out1 / "index.html").read_text(encoding="utf-8")
+    header_m1 = re.search(r"<header\b.*?</header>", idx1, re.DOTALL)
+    assert header_m1 is not None
+    assert '<span class="doxtr-brand-name">Acme Solarized Portal</span>' in header_m1.group(0)
+    assert '<span class="doxtr-brand-name">Solarized</span>' not in idx1
+    assert '<span id="doxtr-drawer-title" class="doxtr-drawer-title">Acme Solarized Portal</span>' in idx1
+    assert "doxtr-announcement" not in idx1
+    assert "Solarized Light &amp; Dark color scheme on Aubergine HTML layout" not in idx1
+    assert "Solarized Light & Dark color scheme on Aubergine HTML layout" not in idx1
+
+    # 2) User-supplied announcement_banner in conf.py still works while html_title wins
+    src2 = tmp_path / "sol_banner_src"
+    out2 = tmp_path / "sol_banner_out"
+    src2.mkdir()
+    (src2 / "conf.py").write_text(
+        """
+project = "Internal Name"
+html_title = "Acme Docs"
+extensions = ["doxtr_theme_solarized"]
+html_theme_options = {"announcement_banner": "Review Build"}
+""",
+        encoding="utf-8",
+    )
+    (src2 / "index.rst").write_text("Docs\n====\n\nBody.\n", encoding="utf-8")
+    app2 = Sphinx(
+        str(src2),
+        str(src2),
+        str(out2),
+        str(tmp_path / "dt_title_2"),
+        buildername="html",
+        status=None,
+        warning=StringIO(),
+    )
+    app2.build()
+
+    idx2 = (out2 / "index.html").read_text(encoding="utf-8")
+    assert '<span class="doxtr-brand-name">Acme Docs</span>' in idx2
+    assert '<div class="doxtr-announcement-inner">Review Build</div>' in idx2
+
+    # 3) CLI -D html_theme_options.announcement_banner override renders cleanly with zero warnings
+    out3 = tmp_path / "sol_banner_cli_out"
+    warn3 = StringIO()
+    Sphinx(
+        str(src1),
+        str(src1),
+        str(out3),
+        str(tmp_path / "dt_title_3"),
+        buildername="html",
+        confoverrides={"html_theme_options.announcement_banner": "TEST VERSION — Review Only"},
+        status=None,
+        warning=warn3,
+    ).build()
+    assert "unsupported theme option" not in warn3.getvalue().lower()
+    idx3 = (out3 / "index.html").read_text(encoding="utf-8")
+    assert '<span class="doxtr-brand-name">Acme Solarized Portal</span>' in idx3
+    assert '<div class="doxtr-announcement-inner">TEST VERSION — Review Only</div>' in idx3

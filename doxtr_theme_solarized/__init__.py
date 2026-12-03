@@ -22,7 +22,7 @@ from doxtr_theme_core import (
     setup_brand_theme,
 )
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = PACKAGE_DIR / "assets"
@@ -189,14 +189,9 @@ SOLARIZED_HTML_OPTIONS: dict[str, Any] = {
     "search_shortcut": "k",
     "skip_link_label": "Skip to Solarized content",
     "repo_url": SOLARIZED_BRANDING.repository_url,
-    "brand_name": SOLARIZED_BRANDING.display_name,
-    "short_name": SOLARIZED_BRANDING.short_name,
-    "logo": SOLARIZED_BRANDING.logo_light,
-    "logo_light": SOLARIZED_BRANDING.logo_light,
-    "logo_dark": SOLARIZED_BRANDING.logo_dark,
-    "logo_alt": "Solarized geometric sun emblem",
     "tagline": SOLARIZED_BRANDING.tagline,
-    "announcement_banner": "Solarized Light & Dark color scheme on Aubergine HTML layout",
+    # Exposed empty by default for end-user conf.py notices or review tooling (doxtr test).
+    "announcement_banner": "",
     "header_links": [
         {"label": "Solarized Spec", "url": "https://ethanschoonover.com/solarized/"},
         {"label": "Doxtr", "url": SOLARIZED_BRANDING.repository_url},
