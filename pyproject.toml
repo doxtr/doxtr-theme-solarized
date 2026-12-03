@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doxtr-theme-solarized"
-version = "0.1.1"
+version = "0.1.2"
 authors = [{ name = "Jens Frey" }]
 description = "Solarized Light & Dark color-scheme brand specification for Doxtr (altercation/solarized palette, IBM Plex typography, and multi-renderer orchestration on Aubergine layouts)."
 readme = "README.md"
