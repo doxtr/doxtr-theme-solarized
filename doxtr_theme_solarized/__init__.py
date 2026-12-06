@@ -22,7 +22,7 @@ from doxtr_theme_core import (
     setup_brand_theme,
 )
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = PACKAGE_DIR / "assets"
