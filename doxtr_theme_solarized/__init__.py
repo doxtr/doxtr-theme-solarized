@@ -1,10 +1,10 @@
 """
 Doxtr Brand Theme — Solarized (Ethan Schoonover's ``altercation/solarized``).
 
-Verifies clean separation between color schemes/fonts/branding and layout/renderer
-packages by configuring the Aubergine HTML, EPUB, and PDF renderers strictly
-through :class:`~doxtr_theme_core.ThemeSpec` and theme defaults without redefining
-boxes, spacing, or document geometry.
+Verifies clean separation between color schemes/fonts/branding and structural layouts
+by configuring the Atlas HTML, EPUB, and PDF layouts strictly through
+:class:`~doxtr_theme_core.ThemeSpec` and theme defaults without redefining boxes,
+spacing, or document geometry.
 """
 
 from __future__ import annotations
@@ -18,11 +18,10 @@ from doxtr_theme_core import (
     FontSpec,
     ThemeSpec,
     register_brand_theme,
-    register_renderer,
     setup_brand_theme,
 )
 
-__version__ = "0.1.4"
+__version__ = "0.2.0"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = PACKAGE_DIR / "assets"
@@ -169,12 +168,12 @@ SOLARIZED_BRANDING = BrandConfig(
     logo_dark=str(ASSETS_DIR / "solarized_logo_dark.png"),
     favicon=str(ASSETS_DIR / "solarized_favicon.png"),
     tagline="Precision colors for machines and people",
-    footer_text="Solarized Light & Dark color scheme on Aubergine layout.",
+    footer_text="Solarized Light & Dark color scheme.",
     repository_url="https://github.com/doxtr/doxtr-theme-solarized",
 )
 
 # ---------------------------------------------------------------------------
-# Output Renderer Configurations (Aubergine HTML / EPUB / PDF + Swift tokens)
+# Output Layout Configurations (Atlas HTML / EPUB / PDF + Swift tokens)
 # ---------------------------------------------------------------------------
 SOLARIZED_HTML_OPTIONS: dict[str, Any] = {
     "show_prev_next": True,
@@ -581,6 +580,7 @@ SOLARIZED_AI_GUIDANCE = (
 
 SOLARIZED_THEME_SPEC = ThemeSpec(
     name="solarized",
+    default_layout="atlas",
     light=SOLARIZED_LIGHT_PALETTE,
     dark=SOLARIZED_DARK_PALETTE,
     fonts=SOLARIZED_FONTS,
@@ -597,27 +597,10 @@ SOLARIZED_THEME_SPEC = ThemeSpec(
 )
 
 register_brand_theme(SOLARIZED_THEME_SPEC)
-register_renderer(
-    "html",
-    "solarized",
-    "doxtr_html_theme_aubergine",
-    html_theme_name="doxtr_aubergine",
-)
-register_renderer(
-    "epub",
-    "solarized",
-    "doxtr_epub_theme_aubergine",
-    html_theme_name="doxtr_epub_aubergine",
-)
-register_renderer(
-    "pdf",
-    "solarized",
-    "doxtr_pdf_theme_aubergine",
-)
 
 
 def setup(app: Any) -> dict[str, Any]:
-    """Sphinx extension entry point orchestrating Solarized across Aubergine renderers."""
+    """Sphinx extension entry point orchestrating Solarized across Atlas layouts."""
     setup_brand_theme(app, "solarized")
     return {
         "version": __version__,

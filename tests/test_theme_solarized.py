@@ -1,8 +1,8 @@
 """Comprehensive verification suite for ``doxtr-theme-solarized``.
 
 Verifies clean separation between Ethan Schoonover's Solarized Light/Dark color
-scheme, bundled IBM Plex typography, and brand configuration versus Aubergine's
-HTML, EPUB, and PDF layout/box renderers.
+scheme, bundled IBM Plex typography, and brand configuration versus the Atlas
+HTML, EPUB, and PDF layouts.
 """
 
 from __future__ import annotations
@@ -186,7 +186,7 @@ def test_solarized_spec_populates_all_options_and_swatches() -> None:
     assert not (pdf_keys & _LAYOUT_BOX_KEYS), f"Unexpected layout keys: {pdf_keys & _LAYOUT_BOX_KEYS}"
 
 
-def test_solarized_html_aubergine_separation_tokens_and_wcag(tmp_path: Path) -> None:
+def test_solarized_html_atlas_separation_tokens_and_wcag(tmp_path: Path) -> None:
     src = tmp_path / "html_src"
     out = tmp_path / "html_out"
     (src / "sub").mkdir(parents=True)
@@ -209,7 +209,7 @@ Visit `Solarized <https://ethanschoonover.com/solarized/>`_.
 
 .. note::
 
-   Solarized admonition rendered inside Aubergine HTML layout.
+   Solarized admonition rendered inside Atlas HTML layout.
 
 .. code-block:: python
 
@@ -242,9 +242,9 @@ Visit `Solarized <https://ethanschoonover.com/solarized/>`_.
     warnings_text = warn.getvalue()
     assert "unsupported theme option" not in warnings_text.lower(), warnings_text
     assert app.config.doxtr_active_brand == "solarized"
-    assert app.config.html_theme == "doxtr_aubergine"
+    assert app.config.html_theme == "doxtr_atlas"
     assert app.config.pygments_style == "solarized-light"
-    assert "doxtr_html_theme_aubergine" in app.extensions
+    assert "doxtr_html_layout_atlas" in app.extensions
 
     static_dir = out / "_static"
     tokens_css = (static_dir / "doxtr-tokens.css").read_text(encoding="utf-8")
@@ -301,10 +301,10 @@ Visit `Solarized <https://ethanschoonover.com/solarized/>`_.
     assert (static_dir / "solarized_favicon.png").is_file()
 
     idx_html = (out / "index.html").read_text(encoding="utf-8")
-    assert "doxtr-aubergine.css" in idx_html
+    assert "doxtr-atlas.css" in idx_html
     assert '<span class="doxtr-brand-name">Solarized Docs</span>' in idx_html
     assert "doxtr-announcement" not in idx_html
-    assert "Solarized Light & Dark color scheme on Aubergine HTML layout" not in idx_html
+    assert "Solarized Light & Dark color scheme on Atlas HTML layout" not in idx_html
     assert "[Doxtr HTML Core] Ignoring" not in warnings_text
     assert html.escape(SOLARIZED_BRANDING.footer_text) in idx_html
     assert 'src="_static/solarized_logo_light.png"' in idx_html
@@ -319,7 +319,7 @@ Visit `Solarized <https://ethanschoonover.com/solarized/>`_.
     assert "#5b21b6" not in pyg_light.lower()
 
 
-def test_solarized_epub_aubergine_auto_light_and_dark(tmp_path: Path) -> None:
+def test_solarized_epub_atlas_auto_light_and_dark(tmp_path: Path) -> None:
     for scheme in ("auto", "light", "dark"):
         src = tmp_path / f"epub_src_{scheme}"
         out = tmp_path / f"epub_out_{scheme}"
@@ -365,7 +365,7 @@ Link to `Solarized <https://ethanschoonover.com/solarized/>`_.
         app.build()
 
         assert "unsupported theme option" not in warn.getvalue().lower()
-        assert app.config.epub_theme == "doxtr_epub_aubergine"
+        assert app.config.epub_theme == "doxtr_epub_atlas"
         epub_path = out / "solarized_test.epub"
         assert epub_path.is_file()
 
@@ -373,8 +373,8 @@ Link to `Solarized <https://ethanschoonover.com/solarized/>`_.
             names = set(zf.namelist())
             assert "mimetype" in names
             assert "_static/doxtr-epub-tokens.css" in names
-            assert "_static/doxtr-epub-aubergine.css" in names
-            assert "_static/doxtr-epub-cover.svg" in names
+            assert "_static/doxtr-epub-atlas.css" in names
+            assert "_static/doxtr-epub-cover.png" in names
             ttf_names = [n for n in names if n.startswith("_static/fonts/") and n.endswith(".ttf")]
             assert len(ttf_names) == 12
 
@@ -391,26 +391,26 @@ Link to `Solarized <https://ethanschoonover.com/solarized/>`_.
             for swatch, hex_val in _EXPECTED_SWATCHES.items():
                 assert f"--dd-{swatch}: {hex_val};" in tokens_css
 
-            aub_css = zf.read("_static/doxtr-epub-aubergine.css").decode("utf-8")
-            assert "background-color: var(--dd-bg, #111015);" in aub_css
-            assert "color: var(--dd-text, #F3F1F8);" in aub_css
-            assert "color: var(--dd-primary, #C4B5FD);" in aub_css
-            assert "color: var(--dd-link, var(--dd-secondary, #60A5FA));" in aub_css
+            atlas_css = zf.read("_static/doxtr-epub-atlas.css").decode("utf-8")
+            assert "background-color: var(--dd-bg, #242424);" in atlas_css
+            assert "color: var(--dd-text, #DBDBDB);" in atlas_css
+            assert "color: var(--dd-primary, #78B4F0);" in atlas_css
+            assert "color: var(--dd-link, var(--dd-secondary, #78B4F0));" in atlas_css
 
-            cover_svg = zf.read("_static/doxtr-epub-cover.svg").decode("utf-8")
-            assert SOLARIZED_BASE03 in cover_svg
-            assert SOLARIZED_ORANGE in cover_svg
-            assert SOLARIZED_BRANDING.tagline in cover_svg
-            assert "Aubergine Edition" not in cover_svg
-            assert "#2C001E" not in cover_svg
-            assert "data:image/png;base64," in cover_svg
+            from io import BytesIO
+            from PIL import Image
+
+            with Image.open(BytesIO(zf.read("_static/doxtr-epub-cover.png"))) as cov_im:
+                assert cov_im.width >= 600 and cov_im.height >= 900
+                px = cov_im.getpixel((5, cov_im.height // 2))
+                assert px != (44, 0, 30)
 
             if scheme == "dark":
                 pyg = zf.read("_static/pygments.css").decode("utf-8")
                 assert f"var(--dd-code-bg, {SOLARIZED_BASE02})" in pyg
 
 
-def test_solarized_pdf_aubergine_light_dark_and_lualatex(tmp_path: Path) -> None:
+def test_solarized_pdf_atlas_light_dark_and_lualatex(tmp_path: Path) -> None:
     lualatex = shutil.which("lualatex")
     pdfinfo = shutil.which("pdfinfo")
 
@@ -437,7 +437,7 @@ Solarized PDF Manual
 
 .. topic:: Overview Topic
 
-   Testing Aubergine topic container styled with Solarized colors.
+   Testing Atlas topic container styled with Solarized colors.
 
 .. contents:: Chapter Contents
    :local:
@@ -482,7 +482,7 @@ Subsubsection Heading
 
 .. sidebar:: Solarized Sidebar
 
-   Floating sidebar inheriting Aubergine geometry and Solarized tokens.
+   Floating sidebar inheriting Atlas geometry and Solarized tokens.
 
 .. list-table:: Solarized Table
    :header-rows: 1
@@ -521,7 +521,7 @@ Subsubsection Heading
         warnings_text = warn.getvalue()
         assert "[Doxtr Core] Unknown keys" not in warnings_text, warnings_text
         assert "has both 'light'/'dark' wrapper keys" not in warnings_text, warnings_text
-        assert "doxtr_pdf_theme_aubergine" in app.extensions
+        assert "doxtr_pdf_layout_atlas" in app.extensions
 
         expected_pyg = "solarized-dark" if scheme == "dark" else "solarized-light"
         assert app.config.pygments_style == expected_pyg
@@ -593,7 +593,7 @@ Subsubsection Heading
 
 
 def test_solarized_fallbacks_reverse_order_and_user_overrides(tmp_path: Path) -> None:
-    # 1) doxtr_autoload_renderers = False -> falls back to core renderers cleanly
+    # 1) doxtr_autoload_layouts = False -> falls back to core layouts cleanly
     src1 = tmp_path / "src_autoload_off"
     out1 = tmp_path / "out_autoload_off"
     src1.mkdir()
@@ -601,7 +601,7 @@ def test_solarized_fallbacks_reverse_order_and_user_overrides(tmp_path: Path) ->
         """
 project = "Solarized Core Fallback"
 extensions = ["doxtr_theme_solarized"]
-doxtr_autoload_renderers = False
+doxtr_autoload_layouts = False
 """,
         encoding="utf-8",
     )
@@ -610,11 +610,11 @@ doxtr_autoload_renderers = False
     app1 = Sphinx(str(src1), str(src1), str(out1), str(tmp_path / "dt1"), buildername="html", warning=warn1)
     app1.build()
     assert app1.config.html_theme == "doxtr_core"
-    assert "doxtr_html_theme_aubergine" not in app1.extensions
+    assert "doxtr_html_layout_atlas" not in app1.extensions
     assert "unsupported theme option" not in warn1.getvalue().lower()
     assert SOLARIZED_BASE3 in (out1 / "_static" / "doxtr-tokens.css").read_text(encoding="utf-8")
 
-    # 2) Reverse extension loading order -> aubergine extension loaded first must not steal brand
+    # 2) Reverse extension loading order -> layout extension loaded first must not steal brand
     src2 = tmp_path / "src_reverse"
     out2 = tmp_path / "out_reverse"
     src2.mkdir()
@@ -622,8 +622,8 @@ doxtr_autoload_renderers = False
         """
 project = "Solarized Reverse Order"
 extensions = [
-    "doxtr_html_theme_aubergine",
-    "doxtr_epub_theme_aubergine",
+    "doxtr_html_layout_atlas",
+    "doxtr_epub_layout_atlas",
     "doxtr_theme_solarized",
 ]
 """,
@@ -743,8 +743,8 @@ doxtr_color_scheme = "auto"
     )
     Sphinx(str(src_html), str(src_html), str(out_html), str(tmp_path / "dt_sol_h"), buildername="html").build()
     idx_html = (out_html / "index.html").read_text(encoding="utf-8")
-    assert idx_html.index("modern.css") < idx_html.index("doxtr-needs.css") < idx_html.index("doxtr-aubergine-needs.css")
-    aub_needs_css = (out_html / "_static" / "doxtr-aubergine-needs.css").read_text(encoding="utf-8").lower()
+    assert idx_html.index("modern.css") < idx_html.index("doxtr-needs.css") < idx_html.index("doxtr-atlas-needs.css")
+    aub_needs_css = (out_html / "_static" / "doxtr-atlas-needs.css").read_text(encoding="utf-8").lower()
     tokens_css = (out_html / "_static" / "doxtr-tokens.css").read_text(encoding="utf-8")
     for sheet in (aub_needs_css, tokens_css.lower()):
         for aub_hex in ("#5b21b6", "#772953", "#2c001e", "#111015", "#c4b5fd"):
@@ -895,8 +895,9 @@ extensions = ["doxtr_theme_solarized"]
     assert '<span class="doxtr-brand-name">Solarized</span>' not in idx1
     assert '<span id="doxtr-drawer-title" class="doxtr-drawer-title">Acme Solarized Portal</span>' in idx1
     assert "doxtr-announcement" not in idx1
-    assert "Solarized Light &amp; Dark color scheme on Aubergine HTML layout" not in idx1
-    assert "Solarized Light & Dark color scheme on Aubergine HTML layout" not in idx1
+    assert "Solarized Light &amp; Dark color scheme on Atlas HTML layout" not in idx1
+    assert "Solarized Light & Dark color scheme on Atlas HTML layout" not in idx1
+    assert "Aubergine" not in idx1
 
     # 2) User-supplied announcement_banner in conf.py still works while html_title wins
     src2 = tmp_path / "sol_banner_src"

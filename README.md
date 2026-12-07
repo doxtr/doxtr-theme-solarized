@@ -9,12 +9,12 @@ Ethan Schoonover's official 16-color
 
 `doxtr-theme-solarized` defines **only** the Solarized color palettes,
 bundled IBM Plex typography (`IBM Plex Serif`, `IBM Plex Sans Condensed`,
-`IBM Plex Mono`), brand assets, and renderer options. It reuses the Aubergine
-layout and structural renderers verbatim across all formats:
+`IBM Plex Mono`), brand assets, and layout options. It reuses the Atlas
+structural layouts verbatim across all formats:
 
-- HTML: `doxtr_html_theme_aubergine` (`html_theme = "doxtr_aubergine"`)
-- EPUB: `doxtr_epub_theme_aubergine` (`epub_theme = "doxtr_epub_aubergine"`)
-- PDF: `doxtr_pdf_theme_aubergine`
+- HTML: `doxtr_html_layout_atlas` (`html_theme = "doxtr_atlas"`)
+- EPUB: `doxtr_epub_layout_atlas` (`epub_theme = "doxtr_epub_atlas"`)
+- PDF: `doxtr_pdf_layout_atlas`
 
 ## Quick Start
 
