@@ -65,7 +65,8 @@ jobs:
                 "doxtr-d2>=0.5.3" \
                 "doxtr-xlink>=2.2.1" \
                 "doxtr-smart-table>=0.1.2" \
-                "doxtr-music>=0.2.3"
+                "doxtr-music>=0.2.3" \
+                "doxtr-doto>=0.6.1"
               pip install --no-deps --force-reinstall /workspaces/docs/theme-src
 
               export DOXTR_THEME_EXT="doxtr_theme_solarized"
