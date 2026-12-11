@@ -21,7 +21,7 @@ from doxtr_theme_core import (
     setup_brand_theme,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = PACKAGE_DIR / "assets"
@@ -180,7 +180,7 @@ SOLARIZED_HTML_OPTIONS: dict[str, Any] = {
     "show_toc": True,
     "show_nav": True,
     "navigation_depth": 4,
-    "navigation_expand": "current_subtree",
+    "navigation_expand": "current",
     "color_scheme_toggle": True,
     "show_full_width_toggle": True,
     "show_sidebar_toggles": True,

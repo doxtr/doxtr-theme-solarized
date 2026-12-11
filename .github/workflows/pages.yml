@@ -60,6 +60,7 @@ jobs:
             bash -euo pipefail -c '
               trap "chown -R \"${HOST_UID}:${HOST_GID}\" /workspaces/docs/doxamples/build 2>/dev/null || true" EXIT
 
+              pip install --upgrade "doxtr-html-layout-core>=0.3.0" "doxtr-html-layout-atlas>=0.3.0"
               pip install --no-deps --force-reinstall /workspaces/docs/theme-src
 
               export DOXTR_THEME_EXT="doxtr_theme_solarized"

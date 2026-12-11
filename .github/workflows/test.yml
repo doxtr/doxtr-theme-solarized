@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies and package
         run: |
           pip install \
-            "doxtr-html-layout-atlas>=0.1.0" \
+            "doxtr-html-layout-atlas>=0.3.0" \
             "doxtr-epub-layout-atlas>=0.1.0" \
             "doxtr-pdf-layout-atlas>=0.1.0"
           pip install dist/*.whl

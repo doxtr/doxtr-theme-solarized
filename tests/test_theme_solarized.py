@@ -945,3 +945,35 @@ html_theme_options = {"announcement_banner": "Review Build"}
     idx3 = (out3 / "index.html").read_text(encoding="utf-8")
     assert '<span class="doxtr-brand-name">Acme Solarized Portal</span>' in idx3
     assert '<div class="doxtr-announcement-inner">TEST VERSION — Review Only</div>' in idx3
+
+
+def test_solarized_navigation_defaults_and_split_override(tmp_path: Path) -> None:
+    assert SOLARIZED_HTML_OPTIONS["navigation_expand"] == "current"
+
+    def _build(name: str, conf_extra: str) -> Path:
+        src = tmp_path / f"{name}_src"
+        out = tmp_path / f"{name}_out"
+        (src / "eco").mkdir(parents=True)
+        (src / "conf.py").write_text(
+            f'project = "Solarized Nav"\nextensions = ["doxtr_theme_solarized"]\n{conf_extra}\n',
+            encoding="utf-8",
+        )
+        (src / "index.rst").write_text("Root\n====\n\n.. toctree::\n   :maxdepth: 2\n\n   eco/index\n", encoding="utf-8")
+        (src / "eco" / "index.rst").write_text("Bundled Ecosystem\n=================\n\n.. toctree::\n   :maxdepth: 2\n\n   needs\n", encoding="utf-8")
+        (src / "eco" / "needs.rst").write_text("sphinx-needs\n============\n\nNeeds body.\n", encoding="utf-8")
+        Sphinx(str(src), str(src), str(out), str(tmp_path / f"{name}_dt"), buildername="html", freshenv=True, warning=StringIO()).build()
+        return out
+
+    # Default Solarized: navigation_expand == "current", navigation_layout == "tree"
+    out_def = _build("def", "")
+    def_html = (out_def / "eco" / "needs.html").read_text(encoding="utf-8")
+    assert 'data-nav-expand="current"' in def_html
+    assert 'data-nav-layout="tree"' in def_html
+
+    # Top-level doxtr_navigation_expand overrides brand SOLARIZED_HTML_OPTIONS + navigation_layout="split" works
+    out_split = _build("split", 'doxtr_navigation_expand = "all"\ndoxtr_navigation_layout = "split"\n')
+    split_eco = (out_split / "eco" / "index.html").read_text(encoding="utf-8")
+    assert 'data-nav-expand="all"' in split_eco
+    assert 'data-nav-layout="split"' in split_eco
+    assert "doxtr-split-nav" in split_eco
+
